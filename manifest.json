@@ -1,0 +1,9 @@
+{
+  "name": "LIFE LOG",
+  "short_name": "LIFE LOG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c1422",
+  "theme_color": "#101827",
+  "orientation": "portrait"
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LIFE LOG">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>LIFE LOG</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#172438;--panel2:#20334d;--line:#314966;--txt:#edf4ff;--muted:#9fb2ca;--cyan:#7edcff;--mint:#8ce5c0;--pink:#ff9fc6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2d46 0,#0c1422 58%);color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 15px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.brand{font-weight:900;letter-spacing:.18em;font-size:18px}.sub{font-size:10px;color:var(--muted);letter-spacing:.16em}
+.status{border:1px solid #3e806f;color:var(--mint);border-radius:99px;padding:3px 9px;font-size:10px;letter-spacing:.12em}
+.panel{background:linear-gradient(145deg,rgba(29,47,71,.97),rgba(19,32,50,.97));border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 12px 28px #0003}
+.hero{display:flex;gap:14px;align-items:center}.avatar{width:62px;height:62px;border-radius:14px;background:linear-gradient(145deg,#294b6d,#17263b);border:1px solid #52718e;display:grid;place-items:center;font-size:27px;color:var(--cyan)}
+h1{font-size:20px;margin:0;letter-spacing:.08em}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted);letter-spacing:.08em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}.stat{background:#101d30;border:1px solid #2c405b;border-radius:12px;padding:10px}.stat b{display:block;font-size:22px;line-height:1.3;color:#fff}.stat span{font-size:10px;color:var(--muted);letter-spacing:.12em}
+.section-title{font-size:11px;color:var(--cyan);letter-spacing:.18em;font-weight:800;margin:0 0 10px}
+label{display:block;font-size:11px;color:var(--muted);letter-spacing:.1em;margin:12px 0 5px}
+input,textarea,select{width:100%;background:#0d192a;color:var(--txt);border:1px solid #344b68;border-radius:10px;padding:11px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #7edcff22}
+textarea{min-height:105px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.moods{display:flex;flex-wrap:wrap;gap:7px}.mood{border:1px solid #3a506d;background:#132238;color:var(--txt);border-radius:10px;padding:7px 10px;font-size:13px}.mood[aria-pressed=true]{border-color:var(--cyan);background:#23425a;box-shadow:inset 0 0 0 1px var(--cyan)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.btn{border:1px solid #46617f;background:#243a55;color:var(--txt);border-radius:11px;padding:11px 12px;font-weight:700}.btn.primary{background:linear-gradient(100deg,#236486,#285b79);border-color:#66c9ed}.btn.subtle{background:#132238}.btn.danger{border-color:#7e435c;background:#3b2032}
+.entries{display:flex;flex-direction:column;gap:7px}.entry{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;background:#101d30;border:1px solid #2b405c;border-radius:11px;color:var(--txt);padding:10px 12px}.entry small{display:block;color:var(--muted);font-size:11px}.entry strong{font-size:14px}.empty{color:var(--muted);font-size:13px;padding:12px 2px}
+.footer{text-align:center;color:#7187a2;font-size:10px;letter-spacing:.12em;padding:15px}
+#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#e9f7ff;color:#102238;border-radius:99px;padding:8px 16px;font-weight:700;font-size:12px;box-shadow:0 8px 25px #0005;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+@media(min-width:600px){.app{padding-top:28px}.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor-grid .wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div><div class="brand">LIFE LOG</div><div class="sub">PERSONAL SAVE SYSTEM</div></div><div class="status">● OFFLINE READY</div></header>
+  <section class="panel">
+    <div class="hero"><div class="avatar">✦</div><div><div class="tiny">PLAYER PROFILE / LOCAL DATA</div><h1>MY DAILY RECORD</h1><div class="tiny" id="todayLabel">----</div></div></div>
+    <div class="stats">
+      <div class="stat"><span>LOGS SAVED</span><b id="count">0</b></div>
+      <div class="stat"><span>STREAK</span><b id="streak">0</b></div>
+      <div class="stat"><span>LAST SAVE</span><b id="lastSave" style="font-size:14px">---</b></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">▶ DAILY SAVE DATA</div>
+    <div class="row">
+      <div><label for="date">DATE</label><input id="date" type="date"></div>
+      <div><label for="title">ENTRY TITLE</label><input id="title" maxlength="80" placeholder="今日のタイトル"></div>
+    </div>
+    <label>MOOD / 今日の気分</label>
+    <div class="moods" id="moods">
+      <button class="mood" data-mood="😊" aria-pressed="false">😊 良い</button>
+      <button class="mood" data-mood="😐" aria-pressed="false">😐 普通</button>
+      <button class="mood" data-mood="😔" aria-pressed="false">😔 落ち込み</button>
+      <button class="mood" data-mood="😡" aria-pressed="false">😡 イライラ</button>
+      <button class="mood" data-mood="🥱" aria-pressed="false">🥱 疲れた</button>
+      <button class="mood" data-mood="✨" aria-pressed="false">✨ 特別</button>
+    </div>
+    <div class="editor-grid">
+      <div><label for="events">EVENTS / 今日あったこと</label><textarea id="events" placeholder="今日起きたことを記録する…"></textarea></div>
+      <div><label for="feelings">FEELINGS / 感じたこと</label><textarea id="feelings" placeholder="そのとき何を感じた？"></textarea></div>
+      <div class="wide"><label for="free">FREE LOG / 自由記述</label><textarea id="free" placeholder="思ったこと、忘れたくないこと、なんでも。"></textarea></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="save">SAVE DATA</button>
+      <button class="btn subtle" id="new">NEW ENTRY</button>
+    </div>
+    <div class="tiny" id="saveState" style="margin-top:9px">入力内容はこの端末内に保存されます。</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">▶ SAVE ARCHIVE</div>
+    <div class="row" style="margin-bottom:10px"><input id="filter" type="month" aria-label="月で絞り込み"><button class="btn subtle" id="clearFilter" style="flex:0 0 auto">ALL</button></div>
+    <div class="entries" id="entries"><div class="empty">まだセーブデータがありません。</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">▶ SYSTEM / BACKUP</div>
+    <p class="tiny">バックアップはJSONファイルとして書き出します。iPhoneの「ファイル」などに保存してね。復元すると、現在の記録にバックアップ内の記録が統合されます。</p>
+    <div class="actions">
+      <button class="btn" id="export">EXPORT BACKUP</button>
+      <button class="btn" id="importBtn">IMPORT BACKUP</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <div class="tiny" style="margin-top:10px">保存先：このブラウザの端末内データ領域（IndexedDB）</div>
+  </section>
+  <div class="footer">LIFE LOG SYSTEM // YOUR DAYS, YOUR STORY</div>
+</main>
+<div id="toast">SAVED</div>
+<script>
+const DB_NAME='life-log-db', STORE='entries', DB_VERSION=1;
+let db, selectedMood='', currentId=null;
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'date'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function allEntries(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.date.localeCompare(a.date)));r.onerror=()=>reject(r.error)})}
+function putEntry(e){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(e);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function getEntry(date){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).get(date);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1600)}
+function setMood(m){selectedMood=m;document.querySelectorAll('.mood').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mood===m)))}
+function clearEditor(date=today()){currentId=null;$('date').value=date;$('title').value='';$('events').value='';$('feelings').value='';$('free').value='';setMood('');$('saveState').textContent='新しい記録を作成中';}
+function fillEditor(e){currentId=e.date;$('date').value=e.date;$('title').value=e.title||'';$('events').value=e.events||'';$('feelings').value=e.feelings||'';$('free').value=e.free||'';setMood(e.mood||'');$('saveState').textContent='保存済みデータを編集中';}
+async function render(){const data=await allEntries();$('count').textContent=data.length; $('lastSave').textContent=data[0]?data[0].date.slice(5).replace('-','/'):'---';let streak=0, d=new Date();for(let i=0;i<366;i++){const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(data.some(e=>e.date===key)){streak++;d.setDate(d.getDate()-1)}else break;}$('streak').textContent=streak;
+const f=$('filter').value;const filtered=f?data.filter(e=>e.date.startsWith(f)):data;const root=$('entries');root.innerHTML='';if(!filtered.length){root.innerHTML='<div class="empty">該当するセーブデータはありません。</div>';return}
+filtered.forEach(e=>{const b=document.createElement('button');b.className='entry';const left=document.createElement('span');const strong=document.createElement('strong');strong.textContent=`${e.mood||'◆'}  ${e.title||'UNTITLED'}`;const small=document.createElement('small');small.textContent=e.date;left.append(strong,small);const right=document.createElement('span');right.textContent='OPEN →';right.className='tiny';b.append(left,right);b.onclick=()=>{fillEditor(e);window.scrollTo({top:0,behavior:'smooth'})};root.append(b)})}
+async function save(){const date=$('date').value;if(!date){toast('DATE REQUIRED');return}const e={date,title:$('title').value.trim(),mood:selectedMood,events:$('events').value,feelings:$('feelings').value,free:$('free').value,updatedAt:new Date().toISOString()};try{await putEntry(e);currentId=date;$('saveState').textContent='保存完了 · '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});await render();toast('SAVE COMPLETE')}catch(err){toast('SAVE FAILED')}}
+function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function exportData(){const entries=await allEntries();const payload={app:'LIFE LOG',formatVersion:1,exportedAt:new Date().toISOString(),entries};download(`life-log-backup-${today()}.json`,JSON.stringify(payload,null,2),'application/json');toast('BACKUP EXPORTED')}
+async function importData(file){try{const obj=JSON.parse(await file.text());if(obj.app!=='LIFE LOG'||!Array.isArray(obj.entries))throw Error('invalid');for(const e of obj.entries){if(typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date))await putEntry(e)}await render();toast('BACKUP RESTORED')}catch(e){alert('バックアップを読み込めませんでした。LIFE LOGのJSONファイルを選んでください。')}}
+document.querySelectorAll('.mood').forEach(b=>b.addEventListener('click',()=>setMood(b.dataset.mood)));
+$('save').onclick=save;$('new').onclick=()=>{clearEditor();window.scrollTo({top:0,behavior:'smooth'})};
+$('export').onclick=exportData;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''};
+$('filter').onchange=render;$('clearFilter').onclick=()=>{$('filter').value='';render()};
+$('date').onchange=async()=>{const e=await getEntry($('date').value);e?fillEditor(e):clearEditor($('date').value)};
+(async()=>{try{db=await openDB();$('todayLabel').textContent=today().replaceAll('-',' / ');clearEditor();const existing=await getEntry(today());if(existing)fillEditor(existing);await render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){alert('端末内データベースを開けませんでした。Safariでホーム画面に追加したアプリから開いてください。')}})();
+</script>
+</body></html>
